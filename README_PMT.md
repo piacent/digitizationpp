@@ -22,6 +22,9 @@ The simulation is activated and controlled via the `# PMT simulation parameters`
 * **Activation:**
     * `pmt_mode`: Enables (`True`) or disables (`False`) the PMT signal simulation.
 
+* **Saturation:**
+    * `beta_pmt`: saturation parameter applied to the light seen by the PMTs, in the same formula and units as `beta`. If absent, the PMT branch uses `beta` (the camera's value).
+
 * **Geometry:**
     * `dist_gem_pmt`: Z-axis distance (in mm) from the GEM plane (at z = 0) to the PMTs.
     * `pmt_radius`: Physical radius of the PMT R7378A (default: `11` mm).

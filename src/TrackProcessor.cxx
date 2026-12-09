@@ -141,6 +141,10 @@ bool TrackProcessor::computeWithSaturation(const vector<double>& x_hits_tr,
         
         double optA                 = config.getDouble("A");
         double optbeta              = config.getDouble("beta");
+        // 'beta_pmt': saturation parameter for the light seen by the PMTs, same formula and units as 'beta'.
+        // The PMTs read the ultraviolet band of CF4, the camera the visible one; on 55Fe the PMT response
+        // falls more than the camera's where the charge is dense. Absent or empty: the PMT branch uses 'beta'.
+        const double optbeta_pmt     = config.get("beta_pmt").empty() ? optbeta : config.getDouble("beta_pmt");
         double optphotons_per_el    = config.getDouble("photons_per_el");
 
         //Timing and debug variables
@@ -276,7 +280,7 @@ bool TrackProcessor::computeWithSaturation(const vector<double>& x_hits_tr,
                         voxel.y = (yy * ybin_dim) + ymin;
                         voxel.z = (zz * zbin_dim) + zmin; 
                         
-                        voxel.n_photons = n_ph_val;
+                        voxel.n_photons = Nph_saturation(val, optA, optbeta_pmt*xy_vox_scale*xy_vox_scale*0.1/zbin_dim);
                         pmt_voxels.push_back(voxel);
                     }
                 }
@@ -370,7 +374,7 @@ bool TrackProcessor::computeWithSaturation(const vector<double>& x_hits_tr,
                         voxel.y = (yy * ybin_dim) + ymin;
                         voxel.z = (zz * zbin_dim) + zmin; 
                         
-                        voxel.n_photons = n_ph_val;
+                        voxel.n_photons = Nph_saturation(val, optA, optbeta_pmt*xy_vox_scale*xy_vox_scale*0.1/zbin_dim);
                         pmt_voxels.push_back(voxel);
                     }
                 }
@@ -531,7 +535,7 @@ bool TrackProcessor::computeWithSaturation(const vector<double>& x_hits_tr,
                                 // Keep the existing lower-bin-edge convention,
                                 // using the global z index for PMT coordinates.
                                 voxel.z = (first_z + zz) * zbin_dim + zmin;
-                                voxel.n_photons = n_ph_val;
+                                voxel.n_photons = Nph_saturation(static_cast<int>(hc[xx][yy][zz]), optA, optbeta_pmt * xy_vox_scale * xy_vox_scale * 0.1 / zbin_dim);
                                 pmt_voxels.push_back(voxel);
                             }
                         }
